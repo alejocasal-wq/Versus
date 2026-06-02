@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Versus">
+<meta name="theme-color" content="#0f1923">
+<title>Versus — Torneos de Pádel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root{--bg:#0f1923;--surface:#16222f;--card:#1c2e3f;--border:rgba(99,155,210,0.18);--blue:#4a9fd4;--blue-l:#7bbde8;--blue-m:rgba(74,159,212,0.12);--text:#e8f0f7;--muted:#7a96ad;--ok:#3db87a;--warn:#e8a838;--danger:#e05555;--tag:rgba(74,159,212,0.15)}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text)}
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;position:relative}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;gap:12px;flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:700;color:var(--text);flex:1;letter-spacing:.01em}
+.topbar-sub{font-size:12px;color:var(--muted)}
+.back-btn{background:none;border:none;color:var(--blue);cursor:pointer;font-size:20px;padding:4px;display:flex;align-items:center}
+.content{padding:16px;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bottomnav{background:var(--surface);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;border:none;background:none;color:var(--muted);padding:12px 4px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;transition:color .2s}
+.nav-btn.active{color:var(--blue)}
+.nav-btn i{font-size:20px}
+.fab{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));right:16px;background:var(--blue);color:white;border:none;border-radius:50%;width:54px;height:54px;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(74,159,212,.35);z-index:20}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.card-row{display:flex;justify-content:space-between;align-items:flex-start}
+.card-title{font-size:15px;font-weight:600;color:var(--text)}
+.card-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.badge-blue{background:var(--blue-m);color:var(--blue-l)}
+.badge-green{background:rgba(61,184,122,.15);color:var(--ok)}
+.badge-red{background:rgba(224,85,85,.15);color:var(--danger)}
+.section-label{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;margin-top:4px}
+.stat-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.stat-val{font-size:22px;font-weight:700;color:var(--blue)}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.form-group{margin-bottom:14px}
+.form-label{font-size:14px;color:var(--muted);margin-bottom:6px;display:block}
+.form-input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:10px 12px;font-size:16px;outline:none;-webkit-appearance:none}
+.form-input:focus{border-color:var(--blue)}
+.form-input option{background:#1c2e3f}
+.btn-primary{background:var(--blue);color:white;border:none;border-radius:10px;padding:13px 16px;font-size:16px;font-weight:600;cursor:pointer;width:100%;margin-top:4px}
+.btn-secondary{background:transparent;color:var(--blue);border:1px solid var(--border);border-radius:10px;padding:11px 16px;font-size:16px;cursor:pointer;width:100%;margin-top:8px}
+.btn-warn{background:rgba(224,85,85,.1);color:var(--danger);border:1px solid rgba(224,85,85,.25);border-radius:10px;padding:11px 16px;font-size:16px;cursor:pointer;width:100%;margin-top:8px}
+.pay-toggle{display:flex;gap:8px}
+.pay-opt{flex:1;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--muted);font-size:16px;cursor:pointer;text-align:center;transition:all .2s}
+.pay-opt.sel-yes{border-color:var(--ok);background:rgba(61,184,122,.1);color:var(--ok);font-weight:600}
+.pay-opt.sel-no{border-color:var(--danger);background:rgba(224,85,85,.1);color:var(--danger);font-weight:600}
+.chip{display:inline-block;background:var(--tag);color:var(--blue-l);border-radius:6px;padding:3px 8px;font-size:11px;margin:2px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;display:flex;align-items:flex-end}
+.modal-bg.hidden{display:none}
+.modal{background:var(--surface);border-radius:16px 16px 0 0;padding:20px 16px;padding-bottom:calc(32px + env(safe-area-inset-bottom));width:100%;max-height:92vh;overflow-y:auto;border-top:1px solid var(--border)}
+.modal-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:18px}
+.empty-state{text-align:center;padding:56px 16px}
+.empty-icon{font-size:44px;color:var(--muted);margin-bottom:12px}
+.empty-text{color:var(--muted);font-size:14px;line-height:1.6}
+.edit-btn{background:none;border:none;color:var(--blue);cursor:pointer;font-size:17px;padding:4px;opacity:.8}
+.edit-btn:hover{opacity:1}
+.action-btns{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.logo-bar{display:flex;align-items:center;gap:10px;padding:calc(20px + env(safe-area-inset-top)) 16px 8px}
+.logo-v{font-size:28px;font-weight:900;letter-spacing:-1px;color:var(--text)}
+.logo-v span{color:var(--blue)}
+.logo-sub{font-size:11px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="logo-bar">
+      <div>
+        <div class="logo-v">VER<span>SUS</span></div>
+        <div class="logo-sub">Gestión de torneos de pádel</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-val" id="s-torneos">0</div><div class="stat-lbl">Torneos</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-parejas">0</div><div class="stat-lbl">Parejas totales</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-pagaron">0</div><div class="stat-lbl">Pagaron</div></div>
+        <div class="stat-card"><div class="stat-val" id="s-ingresos" style="font-size:17px">$0</div><div class="stat-lbl">Ingresos</div></div>
+      </div>
+      <div class="section-label">Últimos torneos</div>
+      <div id="home-list"></div>
+    </div>
+    <div class="bottomnav">
+      <button class="nav-btn active" onclick="showHome()"><i class="ti ti-home"></i>Inicio</button>
+      <button class="nav-btn" onclick="showTorneos()"><i class="ti ti-tournament"></i>Torneos</button>
+      <button class="nav-btn" onclick="showGastos()"><i class="ti ti-coin"></i>Gastos</button>
+    </div>
+  </div>
+
+  <!-- TORNEOS -->
+  <div class="screen" id="screen-torneos">
+    <div class="topbar"><div class="topbar-title">Torneos</div></div>
+    <div class="content" id="torneos-list"></div>
+    <button class="fab" onclick="openModalTorneo()"><i class="ti ti-plus"></i></button>
+    <div class="bottomnav">
+      <button class="nav-btn" onclick="showHome()"><i class="ti ti-home"></i>Inicio</button>
+      <button class="nav-btn active" onclick="showTorneos()"><i class="ti ti-tournament"></i>Torneos</button>
+      <button class="nav-btn" onclick="showGastos()"><i class="ti ti-coin"></i>Gastos</button>
+    </div>
+  </div>
+
+  <!-- DETALLE TORNEO -->
+  <div class="screen" id="screen-detalle">
+    <div class="topbar">
+      <button class="back-btn" onclick="showTorneos()"><i class="ti ti-arrow-left"></i></button>
+      <div style="flex:1;min-width:0">
+        <div class="topbar-title" id="dt-nombre" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+        <div class="topbar-sub" id="dt-sub"></div>
+      </div>
+      <button class="edit-btn" onclick="openEditTorneo()" style="opacity:1;font-size:20px;flex-shrink:0"><i class="ti ti-edit"></i></button>
+    </div>
+    <div class="content">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-val" id="dt-np">0</div><div class="stat-lbl">Parejas</div></div>
+        <div class="stat-card"><div class="stat-val" id="dt-pp">0</div><div class="stat-lbl">Pagaron</div></div>
+        <div class="stat-card"><div class="stat-val" id="dt-rec" style="font-size:17px">$0</div><div class="stat-lbl">Recaudado</div></div>
+        <div class="stat-card"><div class="stat-val" id="dt-gst" style="font-size:17px;color:var(--warn)">$0</div><div class="stat-lbl">Gastos</div></div>
+      </div>
+      <button class="btn-primary" style="background:var(--blue-m);color:var(--blue-l);border:1px solid var(--border);margin-bottom:16px" onclick="openModalPareja()"><i class="ti ti-user-plus"></i> Agregar pareja</button>
+      <div class="section-label">Parejas inscriptas</div>
+      <div id="dt-parejas"></div>
+    </div>
+  </div>
+
+  <!-- GASTOS -->
+  <div class="screen" id="screen-gastos">
+    <div class="topbar"><div class="topbar-title">Gastos</div></div>
+    <div class="content">
+      <div class="form-group">
+        <label class="form-label">Seleccioná el torneo</label>
+        <select class="form-input" id="gastos-torneo-sel" onchange="renderGastosTorneo()"></select>
+      </div>
+      <div id="gastos-stats" class="stat-row" style="display:none">
+        <div class="stat-card"><div class="stat-val" id="gs-total" style="font-size:17px;color:var(--warn)">$0</div><div class="stat-lbl">Total gastos</div></div>
+        <div class="stat-card"><div class="stat-val" id="gs-balance" style="font-size:17px">$0</div><div class="stat-lbl">Balance</div></div>
+      </div>
+      <div id="gastos-list-container" style="display:none">
+        <div class="section-label">Gastos de este torneo</div>
+        <div id="gastos-list"></div>
+        <button class="btn-primary" style="background:rgba(232,168,56,.1);color:var(--warn);border:1px solid rgba(232,168,56,.25);margin-top:8px" onclick="openModalGasto()"><i class="ti ti-plus"></i> Agregar gasto a este torneo</button>
+      </div>
+    </div>
+    <div class="bottomnav">
+      <button class="nav-btn" onclick="showHome()"><i class="ti ti-home"></i>Inicio</button>
+      <button class="nav-btn" onclick="showTorneos()"><i class="ti ti-tournament"></i>Torneos</button>
+      <button class="nav-btn active" onclick="showGastos()"><i class="ti ti-coin"></i>Gastos</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL TORNEO -->
+<div class="modal-bg hidden" id="modal-torneo">
+  <div class="modal">
+    <div class="modal-title" id="mt-title">Nuevo torneo</div>
+    <div class="form-group"><label class="form-label">Fecha</label><input class="form-input" id="t-fecha" type="date"></div>
+    <div class="form-group"><label class="form-label">Sede / Club</label><input class="form-input" id="t-sede" placeholder="Ej: Club Palermo"></div>
+    <div class="form-group">
+      <label class="form-label">Categoría del torneo</label>
+      <select class="form-input" id="t-categ">
+        <option value="">— Sin categoría —</option>
+        <option>1ra</option><option>2da</option><option>3ra</option><option>4ta</option>
+        <option>5ta</option><option>6ta</option><option>7ma</option><option>8va</option>
+        <option>Open</option><option>Libre</option>
+      </select>
+    </div>
+    <input type="hidden" id="t-edit-id">
+    <button class="btn-primary" onclick="saveTorneo()">Guardar torneo</button>
+    <button class="btn-warn" id="t-del-btn" onclick="deleteTorneoFromModal()" style="display:none">Eliminar torneo</button>
+    <button class="btn-secondary" onclick="closeModal('modal-torneo')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL PAREJA -->
+<div class="modal-bg hidden" id="modal-pareja">
+  <div class="modal">
+    <div class="modal-title" id="mp-title">Agregar pareja</div>
+    <div class="form-group"><label class="form-label">Jugador 1</label><input class="form-input" id="p-j1" placeholder="Nombre y apellido"></div>
+    <div class="form-group"><label class="form-label">Jugador 2</label><input class="form-input" id="p-j2" placeholder="Nombre y apellido"></div>
+    <div class="form-group"><label class="form-label">Contacto (tel / mail)</label><input class="form-input" id="p-contacto" placeholder="+54 9 11..."></div>
+    <div class="form-group">
+      <label class="form-label">Categoría de la pareja</label>
+      <select class="form-input" id="p-categ-pareja">
+        <option>1ra</option><option>2da</option><option>3ra</option><option>4ta</option>
+        <option>5ta</option><option>6ta</option><option>7ma</option><option>8va</option><option>Libre</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Categoría del torneo en que juega</label>
+      <select class="form-input" id="p-categ-torneo">
+        <option>1ra</option><option>2da</option><option>3ra</option><option>4ta</option>
+        <option>5ta</option><option>6ta</option><option>7ma</option><option>8va</option>
+        <option>Open</option><option>Libre</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Monto de inscripción</label><input class="form-input" id="p-monto" type="number" placeholder="$ 0" inputmode="numeric"></div>
+    <div class="form-group">
+      <label class="form-label">¿Pagó la inscripción?</label>
+      <div class="pay-toggle">
+        <div class="pay-opt sel-yes" id="pago-si" onclick="selPago('si')"><i class="ti ti-check"></i> Sí, pagó</div>
+        <div class="pay-opt" id="pago-no" onclick="selPago('no')"><i class="ti ti-x"></i> No pagó</div>
+      </div>
+    </div>
+    <input type="hidden" id="p-edit-id">
+    <button class="btn-primary" onclick="savePareja()">Guardar pareja</button>
+    <button class="btn-warn" id="p-del-btn" onclick="deleteParejaFromModal()" style="display:none">Eliminar pareja</button>
+    <button class="btn-secondary" onclick="closeModal('modal-pareja')">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL GASTO -->
+<div class="modal-bg hidden" id="modal-gasto">
+  <div class="modal">
+    <div class="modal-title" id="mg-title">Agregar gasto</div>
+    <div class="form-group" id="mg-torneo-group">
+      <label class="form-label">Torneo</label>
+      <select class="form-input" id="g-torneo-sel"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tipo de gasto</label>
+      <select class="form-input" id="g-tipo">
+        <option>Pelotas</option><option>Comida y bebida</option><option>Alquiler de cancha</option>
+        <option>Premios</option><option>Publicidad</option><option>Personal</option><option>Otro</option>
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Descripción (opcional)</label><input class="form-input" id="g-desc" placeholder="Ej: 4 tubos Head Pro"></div>
+    <div class="form-group"><label class="form-label">Monto</label><input class="form-input" id="g-monto" type="number" placeholder="$ 0" inputmode="numeric"></div>
+    <input type="hidden" id="g-edit-id">
+    <input type="hidden" id="g-torneo-id">
+    <button class="btn-primary" onclick="saveGasto()">Guardar gasto</button>
+    <button class="btn-warn" id="g-del-btn" onclick="deleteGastoFromModal()" style="display:none">Eliminar gasto</button>
+    <button class="btn-secondary" onclick="closeModal('modal-gasto')">Cancelar</button>
+  </div>
+</div>
+
+<script>
+let st=JSON.parse(localStorage.getItem('versus_st')||'null')||{torneos:[],curTorneo:null};
+let pagoSel='si';
+
+function save(){localStorage.setItem('versus_st',JSON.stringify(st));}
+function getTorneo(id){return st.torneos.find(t=>t.id===id);}
+function torneoLabel(t){return[t.categ,t.fecha?fmtDate(t.fecha):'',t.sede].filter(Boolean).join(' — ');}
+function fmtDate(d){if(!d)return'';const[y,m,day]=d.split('-');return`${day}/${m}/${y}`;}
+function fmtM(n){return'$'+Math.round(n).toLocaleString('es-AR');}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+}
+function showHome(){showScreen('home');renderHome();}
+function showTorneos(){showScreen('torneos');renderTorneos();}
+function showGastos(){showScreen('gastos');renderGastosScreen();}
+
+function openModal(id){document.getElementById(id).classList.remove('hidden');}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+// ---- TORNEO ----
+function openModalTorneo(){
+  document.getElementById('mt-title').textContent='Nuevo torneo';
+  document.getElementById('t-fecha').value='';
+  document.getElementById('t-sede').value='';
+  document.getElementById('t-categ').value='';
+  document.getElementById('t-edit-id').value='';
+  document.getElementById('t-del-btn').style.display='none';
+  openModal('modal-torneo');
+}
+function openEditTorneo(){
+  const t=getTorneo(st.curTorneo);if(!t)return;
+  document.getElementById('mt-title').textContent='Editar torneo';
+  document.getElementById('t-fecha').value=t.fecha||'';
+  document.getElementById('t-sede').value=t.sede||'';
+  document.getElementById('t-categ').value=t.categ||'';
+  document.getElementById('t-edit-id').value=t.id;
+  document.getElementById('t-del-btn').style.display='block';
+  openModal('modal-torneo');
+}
+function saveTorneo(){
+  const eid=document.getElementById('t-edit-id').value;
+  const data={fecha:document.getElementById('t-fecha').value,sede:document.getElementById('t-sede').value.trim(),categ:document.getElementById('t-categ').value};
+  if(!data.fecha&&!data.categ&&!data.sede)return;
+  if(eid){
+    const t=getTorneo(parseInt(eid));
+    if(t)Object.assign(t,data);
+    save();closeModal('modal-torneo');renderDetalle(parseInt(eid));
+  }else{
+    st.torneos.push({id:Date.now(),...data,parejas:[],gastos:[]});
+    save();closeModal('modal-torneo');renderTorneos();
+  }
+}
+function deleteTorneoFromModal(){
+  const eid=parseInt(document.getElementById('t-edit-id').value);
+  if(!confirm('¿Eliminar este torneo y todos sus datos?'))return;
+  st.torneos=st.torneos.filter(t=>t.id!==eid);
+  save();closeModal('modal-torneo');showTorneos();
+}
+
+// ---- PAREJA ----
+function openModalPareja(parejaId){
+  if(parejaId){
+    const t=getTorneo(st.curTorneo);
+    const p=t.parejas.find(x=>x.id===parejaId);
+    document.getElementById('mp-title').textContent='Editar pareja';
+    document.getElementById('p-j1').value=p.j1;
+    document.getElementById('p-j2').value=p.j2;
+    document.getElementById('p-contacto').value=p.contacto||'';
+    document.getElementById('p-categ-pareja').value=p.categPareja;
+    document.getElementById('p-categ-torneo').value=p.categTorneo;
+    document.getElementById('p-monto').value=p.monto||'';
+    pagoSel=p.pago?'si':'no';
+    document.getElementById('p-edit-id').value=parejaId;
+    document.getElementById('p-del-btn').style.display='block';
+  }else{
+    document.getElementById('mp-title').textContent='Agregar pareja';
+    ['p-j1','p-j2','p-contacto','p-monto'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('p-categ-pareja').value='1ra';
+    document.getElementById('p-categ-torneo').value='1ra';
+    pagoSel='si';
+    document.getElementById('p-edit-id').value='';
+    document.getElementById('p-del-btn').style.display='none';
+  }
+  document.getElementById('pago-si').className=pagoSel==='si'?'pay-opt sel-yes':'pay-opt';
+  document.getElementById('pago-no').className=pagoSel==='no'?'pay-opt sel-no':'pay-opt';
+  openModal('modal-pareja');
+}
+function selPago(v){
+  pagoSel=v;
+  document.getElementById('pago-si').className=v==='si'?'pay-opt sel-yes':'pay-opt';
+  document.getElementById('pago-no').className=v==='no'?'pay-opt sel-no':'pay-opt';
+}
+function savePareja(){
+  const j1=document.getElementById('p-j1').value.trim();
+  const j2=document.getElementById('p-j2').value.trim();
+  if(!j1||!j2)return;
+  const t=getTorneo(st.curTorneo);if(!t)return;
+  const data={j1,j2,contacto:document.getElementById('p-contacto').value.trim(),categPareja:document.getElementById('p-categ-pareja').value,categTorneo:document.getElementById('p-categ-torneo').value,monto:parseFloat(document.getElementById('p-monto').value)||0,pago:pagoSel==='si'};
+  const eid=document.getElementById('p-edit-id').value;
+  if(eid){const p=t.parejas.find(x=>x.id===parseInt(eid));if(p)Object.assign(p,data);}
+  else{t.parejas.push({id:Date.now(),...data});}
+  save();closeModal('modal-pareja');renderDetalle(st.curTorneo);
+}
+function deleteParejaFromModal(){
+  const eid=parseInt(document.getElementById('p-edit-id').value);
+  const t=getTorneo(st.curTorneo);
+  t.parejas=t.parejas.filter(p=>p.id!==eid);
+  save();closeModal('modal-pareja');renderDetalle(st.curTorneo);
+}
+function togglePago(torneoId,parejaId){
+  const t=getTorneo(torneoId);
+  const p=t.parejas.find(x=>x.id===parejaId);
+  if(p){p.pago=!p.pago;save();renderDetalle(torneoId);}
+}
+
+// ---- GASTO ----
+function openModalGasto(gastoId, torneoIdOverride){
+  // Populate torneo selector
+  const sel=document.getElementById('g-torneo-sel');
+  sel.innerHTML=st.torneos.slice().reverse().map(t=>`<option value="${t.id}">${torneoLabel(t)}</option>`).join('');
+
+  if(gastoId){
+    const t=getTorneo(st.curTorneo);
+    const g=t.gastos.find(x=>x.id===gastoId);
+    document.getElementById('mg-title').textContent='Editar gasto';
+    sel.value=st.curTorneo;
+    document.getElementById('g-tipo').value=g.tipo;
+    document.getElementById('g-desc').value=g.desc||'';
+    document.getElementById('g-monto').value=g.monto;
+    document.getElementById('g-edit-id').value=gastoId;
+    document.getElementById('g-torneo-id').value=st.curTorneo;
+    document.getElementById('g-del-btn').style.display='block';
+  }else{
+    document.getElementById('mg-title').textContent='Agregar gasto';
+    const preselect=torneoIdOverride||st.curTorneo||st.torneos[st.torneos.length-1]?.id;
+    if(preselect)sel.value=preselect;
+    document.getElementById('g-desc').value='';
+    document.getElementById('g-monto').value='';
+    document.getElementById('g-edit-id').value='';
+    document.getElementById('g-torneo-id').value='';
+    document.getElementById('g-del-btn').style.display='none';
+  }
+  openModal('modal-gasto');
+}
+function saveGasto(){
+  const m=parseFloat(document.getElementById('g-monto').value);
+  if(!m)return;
+  const tid=parseInt(document.getElementById('g-torneo-sel').value);
+  const t=getTorneo(tid);if(!t)return;
+  const data={tipo:document.getElementById('g-tipo').value,desc:document.getElementById('g-desc').value.trim(),monto:m};
+  const eid=document.getElementById('g-edit-id').value;
+  const oldTid=parseInt(document.getElementById('g-torneo-id').value);
+  if(eid){
+    // if torneo changed, move the gasto
+    if(oldTid&&oldTid!==tid){
+      const oldT=getTorneo(oldTid);
+      if(oldT)oldT.gastos=oldT.gastos.filter(g=>g.id!==parseInt(eid));
+      t.gastos.push({id:parseInt(eid),...data});
+    }else{
+      const g=t.gastos.find(x=>x.id===parseInt(eid));if(g)Object.assign(g,data);
+    }
+  }else{
+    t.gastos.push({id:Date.now(),...data});
+  }
+  save();closeModal('modal-gasto');
+  // refresh whichever screen is visible
+  const gastosSel=document.getElementById('gastos-torneo-sel');
+  if(document.getElementById('screen-gastos').classList.contains('active')){
+    gastosSel.value=tid;st.curTorneo=tid;renderGastosTorneo();
+  } else {
+    renderDetalle(st.curTorneo);
+  }
+}
+function deleteGastoFromModal(){
+  const eid=parseInt(document.getElementById('g-edit-id').value);
+  const tid=parseInt(document.getElementById('g-torneo-id').value)||st.curTorneo;
+  const t=getTorneo(tid);
+  if(t)t.gastos=t.gastos.filter(g=>g.id!==eid);
+  save();closeModal('modal-gasto');
+  if(document.getElementById('screen-gastos').classList.contains('active'))renderGastosTorneo();
+  else renderDetalle(st.curTorneo);
+}
+
+// ---- RENDERS ----
+function renderHome(){
+  const all=st.torneos;
+  const ap=all.flatMap(t=>t.parejas);
+  document.getElementById('s-torneos').textContent=all.length;
+  document.getElementById('s-parejas').textContent=ap.length;
+  document.getElementById('s-pagaron').textContent=ap.filter(p=>p.pago).length;
+  document.getElementById('s-ingresos').textContent=fmtM(ap.filter(p=>p.pago).reduce((s,p)=>s+p.monto,0));
+  const list=document.getElementById('home-list');
+  if(!all.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon"><i class="ti ti-tournament"></i></div><div class="empty-text">No hay torneos todavía.<br>Andá a Torneos para crear el primero.</div></div>`;return;}
+  list.innerHTML=all.slice(-4).reverse().map(t=>`
+    <div class="card" style="cursor:pointer" onclick="renderDetalle(${t.id})">
+      <div class="card-row">
+        <div style="min-width:0;flex:1"><div class="card-title">${torneoLabel(t)}</div><div class="card-sub">${t.parejas.length} parejas · ${t.parejas.filter(p=>p.pago).length} pagaron</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--muted);font-size:18px;margin-top:2px;flex-shrink:0"></i>
+      </div>
+    </div>`).join('');
+}
+
+function renderTorneos(){
+  const list=document.getElementById('torneos-list');
+  if(!st.torneos.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon"><i class="ti ti-tournament"></i></div><div class="empty-text">Sin torneos todavía.<br>Tocá + para crear el primero.</div></div>`;return;}
+  list.innerHTML=st.torneos.slice().reverse().map(t=>{
+    const pag=t.parejas.filter(p=>p.pago).length;
+    return`<div class="card" style="cursor:pointer" onclick="renderDetalle(${t.id})">
+      <div class="card-row" style="margin-bottom:8px">
+        <div style="min-width:0;flex:1"><div class="card-title">${torneoLabel(t)}</div></div>
+        <i class="ti ti-chevron-right" style="color:var(--muted);font-size:18px;margin-top:2px;flex-shrink:0"></i>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="chip"><i class="ti ti-users" style="font-size:11px"></i> ${t.parejas.length} parejas</span>
+        <span class="chip" style="color:var(--ok)"><i class="ti ti-check" style="font-size:11px"></i> ${pag} pagaron</span>
+        <span class="chip" style="color:var(--warn)"><i class="ti ti-coin" style="font-size:11px"></i> ${fmtM(t.gastos.reduce((s,g)=>s+g.monto,0))}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDetalle(torneoId){
+  st.curTorneo=torneoId;
+  const t=getTorneo(torneoId);if(!t)return;
+  showScreen('detalle');
+  document.getElementById('dt-nombre').textContent=torneoLabel(t);
+  document.getElementById('dt-sub').textContent='';
+  const pag=t.parejas.filter(p=>p.pago);
+  document.getElementById('dt-np').textContent=t.parejas.length;
+  document.getElementById('dt-pp').textContent=pag.length;
+  document.getElementById('dt-rec').textContent=fmtM(pag.reduce((s,p)=>s+p.monto,0));
+  document.getElementById('dt-gst').textContent=fmtM(t.gastos.reduce((s,g)=>s+g.monto,0));
+  const pc=document.getElementById('dt-parejas');
+  if(!t.parejas.length){pc.innerHTML=`<div style="color:var(--muted);font-size:13px;padding:12px 0">Sin parejas todavía. Tocá "Agregar pareja".</div>`;return;}
+  pc.innerHTML=t.parejas.map(p=>`
+    <div class="card">
+      <div class="card-row" style="margin-bottom:8px">
+        <div style="min-width:0;flex:1"><div class="card-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.j1} / ${p.j2}</div><div class="card-sub">${p.contacto||''}</div></div>
+        <div class="action-btns">
+          <span class="badge ${p.pago?'badge-green':'badge-red'}" onclick="togglePago(${torneoId},${p.id})">${p.pago?'Pagó':'Debe'}</span>
+          <button class="edit-btn" onclick="openModalPareja(${p.id})"><i class="ti ti-edit"></i></button>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span class="chip">${p.categPareja}</span>
+        <span class="chip">${p.categTorneo}</span>
+        ${p.monto?`<span class="chip">${fmtM(p.monto)}</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function renderGastosScreen(){
+  const sel=document.getElementById('gastos-torneo-sel');
+  const prev=sel.value;
+  if(!st.torneos.length){
+    sel.innerHTML='<option>No hay torneos todavía</option>';
+    document.getElementById('gastos-stats').style.display='none';
+    document.getElementById('gastos-list-container').style.display='none';
+    return;
+  }
+  sel.innerHTML=st.torneos.slice().reverse().map(t=>`<option value="${t.id}">${torneoLabel(t)}</option>`).join('');
+  if(prev&&st.torneos.find(t=>t.id===parseInt(prev)))sel.value=prev;
+  renderGastosTorneo();
+}
+
+function renderGastosTorneo(){
+  const tid=parseInt(document.getElementById('gastos-torneo-sel').value);
+  const t=getTorneo(tid);
+  st.curTorneo=tid;
+  const statsEl=document.getElementById('gastos-stats');
+  const listCont=document.getElementById('gastos-list-container');
+  if(!t){statsEl.style.display='none';listCont.style.display='none';return;}
+  statsEl.style.display='grid';listCont.style.display='block';
+  const totalGastos=t.gastos.reduce((s,g)=>s+g.monto,0);
+  const recaudado=t.parejas.filter(p=>p.pago).reduce((s,p)=>s+p.monto,0);
+  const balance=recaudado-totalGastos;
+  document.getElementById('gs-total').textContent=fmtM(totalGastos);
+  const balEl=document.getElementById('gs-balance');
+  balEl.textContent=fmtM(balance);
+  balEl.style.color=balance>=0?'var(--ok)':'var(--danger)';
+  const gl=document.getElementById('gastos-list');
+  if(!t.gastos.length){gl.innerHTML=`<div style="color:var(--muted);font-size:13px;padding:12px 0">Sin gastos registrados.</div>`;return;}
+  gl.innerHTML=t.gastos.map(g=>`
+    <div class="card">
+      <div class="card-row">
+        <div style="min-width:0;flex:1"><div class="card-title" style="font-size:14px">${g.tipo}${g.desc?' — '+g.desc:''}</div></div>
+        <div class="action-btns">
+          <span style="font-size:14px;font-weight:700;color:var(--warn);white-space:nowrap">${fmtM(g.monto)}</span>
+          <button class="edit-btn" onclick="openModalGasto(${g.id})"><i class="ti ti-edit"></i></button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+document.querySelectorAll('.modal-bg').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.add('hidden');});});
+renderHome();
+</script>
+</body>
+</html>
